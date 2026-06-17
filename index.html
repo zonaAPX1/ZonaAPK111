@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ModStudio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #07070c;
+      --bg-card: #0e0e17;
+      --bg-elevated: #141420;
+      --accent: #00ffcc;
+      --accent-muted: rgba(0, 255, 204, 0.10);
+      --accent-glow: 0 0 20px rgba(0, 255, 204, 0.35);
+      --accent-border: rgba(0, 255, 204, 0.22);
+      --text: #cdd8e3;
+      --text-dim: #4a5568;
+      --text-bright: #eef2f7;
+      --red: #ff3366;
+      --yellow: #ffcc00;
+      --green: #00cc66;
+      --font-display: 'Orbitron', monospace;
+      --font-mono: 'Share Tech Mono', monospace;
+      --section-pad: clamp(60px, 8vw, 110px);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 15px;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* Scanlines overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 0, 0, 0.07) 2px,
+        rgba(0, 0, 0, 0.07) 4px
+      );
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* Circuit grid */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 255, 204, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 204, 0.025) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .header-glow {
+      position: absolute;
+      width: 700px;
+      height: 700px;
+      background: radial-gradient(ellipse, rgba(0, 255, 204, 0.07) 0%, transparent 70%);
+      pointer-events: none;
+      animation: ambientPulse 5s ease-in-out infinite;
+    }
+
+    @keyframes ambientPulse {
+      0%, 100% { transform: scale(1); opacity: 0.5; }
+      50% { transform: scale(1.2); opacity: 1; }
+    }
+
+    .header-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 0 20px;
+    }
+
+    .header-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 4px;
+      color: var(--accent);
+      opacity: 0.65;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+      animation: fadeUp 0.8s ease both;
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(3.2rem, 13vw, 10rem);
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      color: var(--text-bright);
+      text-shadow:
+        0 0 50px rgba(0, 255, 204, 0.25),
+        0 0 100px rgba(0, 255, 204, 0.08);
+      animation: fadeUp 0.8s 0.1s ease both;
+      position: relative;
+      display: inline-block;
+    }
+
+    h1::before,
+    h1::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      font-family: var(--font-display);
+      font-size: inherit;
+      font-weight: inherit;
+      pointer-events: none;
+    }
+
+    h1::before {
+      color: var(--red);
+      mix-blend-mode: screen;
+      animation: glitch1 7s infinite;
+      clip-path: polygon(0 18%, 100% 18%, 100% 42%, 0 42%);
+    }
+
+    h1::after {
+      color: var(--accent);
+      mix-blend-mode: screen;
+      animation: glitch2 7s infinite;
+      clip-path: polygon(0 62%, 100% 62%, 100% 78%, 0 78%);
+    }
+
+    @keyframes glitch1 {
+      0%, 91%, 100% { transform: none; opacity: 0; }
+      92% { transform: translate(-3px, 0); opacity: 0.85; }
+      94% { transform: translate(3px, 1px); opacity: 0.85; }
+      97% { transform: translate(-1px, 0); opacity: 0.5; }
+      99% { transform: none; opacity: 0; }
+    }
+
+    @keyframes glitch2 {
+      0%, 88%, 100% { transform: none; opacity: 0; }
+      89% { transform: translate(4px, 0); opacity: 0.75; }
+      92% { transform: translate(-2px, -1px); opacity: 0.75; }
+      96% { transform: none; opacity: 0; }
+    }
+
+    .header-sub {
+      font-family: var(--font-mono);
+      font-size: clamp(0.65rem, 1.8vw, 0.85rem);
+      color: var(--text-dim);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-top: 20px;
+      animation: fadeUp 0.8s 0.2s ease both;
+    }
+
+    .header-sub span { color: var(--accent); }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 44px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-dim);
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      animation: fadeUp 0.8s 0.5s ease both;
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 52px;
+      background: linear-gradient(to bottom, var(--accent), transparent);
+      animation: scrollDrop 1.8s ease-in-out infinite;
+    }
+
+    @keyframes scrollDrop {
+      0%   { transform: scaleY(0); transform-origin: top; opacity: 1; }
+      49%  { transform: scaleY(1); transform-origin: top; }
+      50%  { transform: scaleY(1); transform-origin: bottom; }
+      100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(7, 7, 12, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--accent-border);
+    }
+
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      padding: 0 16px;
+    }
+
+    nav a {
+      position: relative;
+      padding: 18px 22px;
+      color: var(--text-dim);
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      transition: color 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    nav a::before {
+      content: attr(data-num);
+      color: var(--accent);
+      opacity: 0.45;
+      font-size: 10px;
+    }
+
+    nav a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 0;
+      height: 2px;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      transition: width 0.3s ease, left 0.3s ease;
+    }
+
+    nav a:hover { color: var(--accent); }
+    nav a:hover::after { width: 100%; left: 0; }
+    nav a.active { color: var(--accent); }
+    nav a.active::after { width: 100%; left: 0; }
+
+    /* ── SHARED SECTION STYLES ── */
+    .section-wrap { position: relative; z-index: 1; }
+
+    .section-divider {
+      border: none;
+      border-top: 1px solid rgba(0, 255, 204, 0.07);
+      margin: 0;
+    }
+
+    section {
+      padding: var(--section-pad) clamp(20px, 5vw, 80px);
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--accent);
+      opacity: 0.55;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .section-label::before {
+      content: '';
+      display: block;
+      width: 20px;
+      height: 1px;
+      background: var(--accent);
+      opacity: 1;
+    }
+
+    h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.7rem, 4vw, 2.8rem);
+      font-weight: 700;
+      color: var(--text-bright);
+      margin-bottom: 40px;
+      line-height: 1.1;
+    }
+
+    h2 span { color: var(--accent); }
+
+    /* ── CARD BASE ── */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid rgba(0, 255, 204, 0.07);
+      padding: 28px 32px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .card:hover { border-color: rgba(0, 255, 204, 0.22); transform: translateY(-2px); }
+    .card:hover::before { opacity: 1; }
+
+    /* ── DOWNLOAD SECTION ── */
+    .download-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+    }
+
+    @media (max-width: 640px) { .download-grid { grid-template-columns: 1fr; } }
+
+    .download-item {
+      background: var(--bg-card);
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(0, 255, 204, 0.06);
+      transition: background 0.25s, border-color 0.25s;
+    }
+
+    .download-item::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        ellipse at var(--mx, 50%) var(--my, 50%),
+        var(--accent-muted), transparent 65%
+      );
+      opacity: 0;
+      transition: opacity 0.4s;
+      pointer-events: none;
+    }
+
+    .download-item:hover { background: var(--bg-elevated); border-color: rgba(0,255,204,0.18); }
+    .download-item:hover::after { opacity: 1; }
+
+    .di-tag {
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      opacity: 0.65;
+    }
+
+    .di-name {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      color: var(--text-bright);
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .di-desc {
+      font-size: 13px;
+      color: var(--text-dim);
+      line-height: 1.6;
+      margin-bottom: 22px;
+    }
+
+    .btn-dl {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 18px;
+      background: transparent;
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+
+    .btn-dl:hover {
+      background: var(--accent-muted);
+      border-color: var(--accent);
+      box-shadow: var(--accent-glow);
+    }
+
+    .btn-dl svg { transition: transform 0.2s; }
+    .btn-dl:hover svg { transform: translateY(2px); }
+
+    /* ── CREDITS ── */
+    .credits-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    @media (max-width: 720px) { .credits-layout { grid-template-columns: 1fr; } }
+
+    .credits-terminal {
+      background: #050509;
+      border: 1px solid rgba(0, 255, 204, 0.14);
+      padding: 20px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+
+    .term-bar {
+      display: flex;
+      gap: 7px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .term-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+    }
+    .term-dot:nth-child(1) { background: #ff5f56; }
+    .term-dot:nth-child(2) { background: #febc2e; }
+    .term-dot:nth-child(3) { background: #28ca41; }
+
+    .term-line { margin-bottom: 5px; color: var(--text-dim); }
+    .term-line .k { color: var(--accent); }
+    .term-line .v { color: #e0c36a; }
+    .term-line .c { color: #2a3a4a; }
+    .term-line .ok { color: var(--green); }
+    .term-line .em { color: var(--red); }
+
+    .credits-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+
+    .credits-list li {
+      padding: 18px 22px;
+      background: var(--bg-card);
+      border-left: 2px solid rgba(0,255,204,0.15);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: border-left-color 0.2s, background 0.2s;
+    }
+
+    .credits-list li:hover {
+      border-left-color: var(--accent);
+      background: var(--bg-elevated);
+    }
+
+    .credit-name {
+      font-family: var(--font-display);
+      font-size: 0.82rem;
+      color: var(--text-bright);
+      font-weight: 700;
+    }
+
+    .credit-detail {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-top: 4px;
+    }
+
+    .credit-role {
+      font-size: 10px;
+      color: var(--accent);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      opacity: 0.8;
+      white-space: nowrap;
+    }
+
+    /* ── CREACIONES ── */
+    .creations-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+
+    @media (max-width: 860px) { .creations-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 540px) { .creations-grid { grid-template-columns: 1fr; } }
+
+    .creation-card {
+      aspect-ratio: 4 / 3;
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-elevated);
+      cursor: pointer;
+    }
+
+    .creation-preview {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      position: relative;
+      transition: transform 0.4s ease;
+    }
+
+    .preview-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%; height: 100%;
+      opacity: 0.35;
+    }
+
+    .creation-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(7, 7, 12, 0.88);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .creation-card:hover .creation-overlay { opacity: 1; }
+    .creation-card:hover .creation-preview { transform: scale(1.06); }
+
+    .creation-title {
+      font-family: var(--font-display);
+      font-size: 0.88rem;
+      color: var(--text-bright);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .creation-type {
+      font-size: 10px;
+      color: var(--accent);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      opacity: 0.8;
+    }
+
+    /* ── DESARROLLO ── */
+    .dev-timeline {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      padding-left: 36px;
+    }
+
+    .dev-timeline::before {
+      content: '';
+      position: absolute;
+      left: 7px; top: 8px; bottom: 8px;
+      width: 1px;
+      background: linear-gradient(to bottom, var(--accent), rgba(0,255,204,0.12), transparent);
+    }
+
+    .timeline-item {
+      position: relative;
+      padding: 0 0 36px 24px;
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -29px; top: 7px;
+      width: 11px; height: 11px;
+      border: 1px solid var(--accent);
+      background: var(--bg);
+      transform: rotate(45deg);
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+
+    .timeline-item.active::before {
+      background: var(--accent);
+      box-shadow: 0 0 14px var(--accent);
+    }
+
+    .ti-status {
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 7px;
+    }
+
+    .ti-status.in-progress { color: var(--accent); }
+    .ti-status.planned { color: var(--text-dim); }
+    .ti-status.done { color: var(--green); }
+
+    .ti-title {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      color: var(--text-bright);
+      margin-bottom: 7px;
+      font-weight: 700;
+    }
+
+    .ti-desc {
+      font-size: 13px;
+      color: var(--text-dim);
+      line-height: 1.65;
+      max-width: 560px;
+    }
+
+    .progress-bar-wrap {
+      margin-top: 12px;
+      height: 3px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 99px;
+      overflow: hidden;
+      max-width: 360px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), rgba(0, 255, 204, 0.3));
+      border-radius: 99px;
+      transition: width 1.6s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    .progress-pct {
+      font-size: 10px;
+      color: var(--accent);
+      letter-spacing: 1px;
+      margin-top: 5px;
+      opacity: 0.7;
+    }
+
+    /* ── ARCHIVOS ── */
+    .file-tree {
+      background: #050509;
+      border: 1px solid rgba(0, 255, 204, 0.12);
+      padding: 28px 24px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+
+    .tree-root {
+      color: var(--accent);
+      margin-bottom: 14px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      font-size: 13px;
+    }
+
+    .tree-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      border-left: 1px solid rgba(0, 255, 204, 0.08);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, border-left-color 0.2s;
+      text-decoration: none;
+    }
+
+    .tree-item.folder {
+      color: var(--text-dim);
+      margin-left: 0;
+      border-left-color: transparent;
+    }
+
+    .tree-item.file {
+      margin-left: 20px;
+    }
+
+    .tree-item:hover {
+      background: var(--accent-muted);
+      color: var(--accent);
+      border-left-color: rgba(0,255,204,0.3);
+    }
+
+    .tree-icon {
+      width: 14px; height: 14px;
+      flex-shrink: 0;
+      color: var(--accent);
+      opacity: 0.65;
+    }
+
+    .tree-size {
+      margin-left: auto;
+      font-size: 11px;
+      color: var(--text-dim);
+      letter-spacing: 0.5px;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 52px 20px 40px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-dim);
+      border-top: 1px solid rgba(0, 255, 204, 0.07);
+      background: rgba(5, 5, 9, 0.6);
+    }
+
+    .footer-logo {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--text-bright);
+      letter-spacing: 5px;
+      margin-bottom: 14px;
+    }
+
+    .footer-logo span { color: var(--accent); }
+
+    .footer-divider {
+      width: 60px;
+      height: 1px;
+      background: var(--accent-border);
+      margin: 14px auto;
+    }
+
+    @media (max-width: 480px) {
+      nav a { padding: 14px 12px; font-size: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-glow"></div>
+  <div class="header-content">
+    <div class="header-tag">// plataforma de mods &mdash; v2.0.26</div>
+    <h1 data-text="MODSTUDIO">MODSTUDIO</h1>
+    <p class="header-sub">
+      <span>creación</span> &nbsp;&middot;&nbsp;
+      <span>distribución</span> &nbsp;&middot;&nbsp;
+      <span>desarrollo</span>
+    </p>
+  </div>
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    scroll
+  </div>
+</header>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="#descargar" data-num="01">Descargar</a>
+    <a href="#creditos" data-num="02">Créditos</a>
+    <a href="#creaciones" data-num="03">Creaciones</a>
+    <a href="#desarrollo" data-num="04">Desarrollo</a>
+    <a href="#archivos" data-num="05">Archivos</a>
+  </div>
+</nav>
+
+<div class="section-wrap">
+
+  <!-- ── DESCARGAR ── -->
+  <hr class="section-divider">
+  <section id="descargar">
+    <div class="section-label">01 &mdash; Downloads</div>
+    <h2>Descargar <span>Mods</span></h2>
+    <div class="download-grid">
+
+      <div class="download-item">
+        <div class="di-tag">Release &middot; v1.0</div>
+        <div class="di-name">Mod Pack Alpha</div>
+        <div class="di-desc">Colección de modificaciones estables listas para usar. Compatible con la versión base del juego.</div>
+        <a href="#" class="btn-dl">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M6 1v7M2 8l4 3 4-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Descargar
+        </a>
+      </div>
+
+      <div class="download-item">
+        <div class="di-tag">Beta &middot; v0.8.4</div>
+        <div class="di-name">Extensión Experimental</div>
+        <div class="di-desc">Módulos en prueba activa para testers y usuarios avanzados. Puede contener errores conocidos.</div>
+        <a href="#" class="btn-dl">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M6 1v7M2 8l4 3 4-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Descargar Beta
+        </a>
+      </div>
+
+      <div class="download-item">
+        <div class="di-tag">Herramienta</div>
+        <div class="di-name">ModStudio Launcher</div>
+        <div class="di-desc">Gestor e instalador oficial para administrar todos tus mods desde un único panel de control.</div>
+        <a href="#" class="btn-dl">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M6 1v7M2 8l4 3 4-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Descargar Launcher
+        </a>
+      </div>
+
+      <div class="download-item">
+        <div class="di-tag">Documentación</div>
+        <div class="di-name">Guía de Instalación</div>
+        <div class="di-desc">Manual completo con instrucciones paso a paso para instalar y configurar los mods correctamente.</div>
+        <a href="#" class="btn-dl">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M6 1v7M2 8l4 3 4-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Ver Guía
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── CRÉDITOS ── -->
+  <hr class="section-divider">
+  <section id="creditos">
+    <div class="section-label">02 &mdash; Credits</div>
+    <h2>Equipo <span>Creativo</span></h2>
+    <div class="credits-layout">
+
+      <div class="credits-terminal">
+        <div class="term-bar">
+          <div class="term-dot"></div>
+          <div class="term-dot"></div>
+          <div class="term-dot"></div>
+        </div>
+        <div class="term-line"><span class="c">// modstudio.config.json</span></div>
+        <div class="term-line">&nbsp;</div>
+        <div class="term-line"><span class="k">name</span>: <span class="v">"ModStudio"</span></div>
+        <div class="term-line"><span class="k">version</span>: <span class="v">"2.0.26"</span></div>
+        <div class="term-line"><span class="k">status</span>: <span class="ok">ACTIVE</span></div>
+        <div class="term-line">&nbsp;</div>
+        <div class="term-line"><span class="k">founded</span>: <span class="v">2024</span></div>
+        <div class="term-line"><span class="k">mods_released</span>: <span class="v">47</span></div>
+        <div class="term-line"><span class="k">total_downloads</span>: <span class="v">12.3k</span></div>
+        <div class="term-line">&nbsp;</div>
+        <div class="term-line"><span class="k">open_positions</span>: <span class="em">true</span></div>
+      </div>
+
+      <ul class="credits-list">
+        <li>
+          <div>
+            <div class="credit-name">ModStudio</div>
+            <div class="credit-detail">Fundador, desarrollador principal, diseño visual</div>
+          </div>
+          <div class="credit-role">Fundador</div>
+        </li>
+        <li>
+          <div>
+            <div class="credit-name">Colaboradores</div>
+            <div class="credit-detail">Plazas abiertas para nuevos contribuidores al proyecto</div>
+          </div>
+          <div class="credit-role">Próximamente</div>
+        </li>
+      </ul>
+
+    </div>
+  </section>
+
+  <!-- ── CREACIONES ── -->
+  <hr class="section-divider">
+  <section id="creaciones">
+    <div class="section-label">03 &mdash; Portfolio</div>
+    <h2>Nuestras <span>Creaciones</span></h2>
+    <div class="creations-grid">
+
+      <div class="creation-card">
+        <div class="creation-preview">
+          <svg class="preview-svg" viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <pattern id="p1" patternUnits="userSpaceOnUse" width="20" height="20">
+                <path d="M0 10 L10 0 L20 10 L10 20 Z" fill="none" stroke="rgba(0,255,204,0.5)" stroke-width="0.5"/>
+              </pattern>
+            </defs>
+            <rect width="200" height="150" fill="url(#p1)"/>
+            <circle cx="100" cy="75" r="35" fill="none" stroke="rgba(0,255,204,0.8)" stroke-width="1"/>
+            <circle cx="100" cy="75" r="15" fill="rgba(0,255,204,0.15)" stroke="rgba(0,255,204,0.6)" stroke-width="0.5"/>
+            <line x1="65" y1="75" x2="135" y2="75" stroke="rgba(0,255,204,0.4)" stroke-width="0.5"/>
+            <line x1="100" y1="40" x2="100" y2="110" stroke="rgba(0,255,204,0.4)" stroke-width="0.5"/>
+          </svg>
+          Sin imagen
+        </div>
+        <div class="creation-overlay">
+          <div class="creation-title">Proyecto Alpha</div>
+          <div class="creation-type">Mod &middot; Gameplay</div>
+        </div>
+      </div>
+
+      <div class="creation-card">
+        <div class="creation-preview">
+          <svg class="preview-svg" viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <pattern id="p2" patternUnits="userSpaceOnUse" width="25" height="25">
+                <rect x="0" y="0" width="25" height="25" fill="none" stroke="rgba(0,255,204,0.2)" stroke-width="0.5"/>
+                <rect x="8" y="8" width="9" height="9" fill="rgba(0,255,204,0.08)"/>
+              </pattern>
+            </defs>
+            <rect width="200" height="150" fill="url(#p2)"/>
+            <rect x="50" y="25" width="100" height="100" fill="none" stroke="rgba(0,255,204,0.7)" stroke-width="1"/>
+            <rect x="65" y="40" width="70" height="70" fill="none" stroke="rgba(0,255,204,0.4)" stroke-width="0.5"/>
+            <line x1="50" y1="75" x2="150" y2="75" stroke="rgba(0,255,204,0.3)" stroke-width="0.5"/>
+          </svg>
+          Sin imagen
+        </div>
+        <div class="creation-overlay">
+          <div class="creation-title">Proyecto Beta</div>
+          <div class="creation-type">Mod &middot; Visual</div>
+        </div>
+      </div>
+
+      <div class="creation-card">
+        <div class="creation-preview">
+          <svg class="preview-svg" viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <pattern id="p3" patternUnits="userSpaceOnUse" width="30" height="30">
+                <circle cx="15" cy="15" r="1.2" fill="rgba(0,255,204,0.55)"/>
+              </pattern>
+            </defs>
+            <rect width="200" height="150" fill="url(#p3)"/>
+            <path d="M100 18 L175 132 L25 132 Z" fill="none" stroke="rgba(0,255,204,0.8)" stroke-width="1"/>
+            <path d="M100 48 L148 122 L52 122 Z" fill="rgba(0,255,204,0.05)" stroke="rgba(0,255,204,0.35)" stroke-width="0.5"/>
+          </svg>
+          Sin imagen
+        </div>
+        <div class="creation-overlay">
+          <div class="creation-title">Proyecto Gamma</div>
+          <div class="creation-type">Diseño &middot; UI/UX</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── DESARROLLO ── -->
+  <hr class="section-divider">
+  <section id="desarrollo">
+    <div class="section-label">04 &mdash; Roadmap</div>
+    <h2>En <span>Desarrollo</span></h2>
+    <div class="dev-timeline">
+
+      <div class="timeline-item active">
+        <div class="ti-status in-progress">// en progreso</div>
+        <div class="ti-title">Motor de Mods v2.0</div>
+        <div class="ti-desc">Refactorización completa del núcleo para soportar mods más complejos con capacidades multithreaded y carga dinámica.</div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar" style="width:0%" data-width="72%"></div>
+        </div>
+        <div class="progress-pct">72% completado</div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="ti-status planned">// planeado &mdash; Q3 2026</div>
+        <div class="ti-title">Panel de Comunidad</div>
+        <div class="ti-desc">Sistema de comentarios, votaciones y reportes para mods publicados por la comunidad de usuarios.</div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="ti-status planned">// planeado &mdash; Q4 2026</div>
+        <div class="ti-title">API Pública</div>
+        <div class="ti-desc">Endpoints REST para que terceros integren el catálogo de ModStudio en sus propias aplicaciones.</div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="ti-status done">// completado</div>
+        <div class="ti-title">Lanzamiento del Sitio</div>
+        <div class="ti-desc">Portal oficial con secciones de descargas, créditos y portafolio de creaciones en línea.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── ARCHIVOS ── -->
+  <hr class="section-divider">
+  <section id="archivos">
+    <div class="section-label">05 &mdash; Files</div>
+    <h2>Repositorio de <span>Archivos</span></h2>
+    <div class="file-tree">
+      <div class="tree-root">/ modstudio-repo</div>
+
+      <a href="#" class="tree-item folder">
+        <svg class="tree-icon" viewBox="0 0 14 14" fill="none">
+          <path d="M2 3h4l1.5 2H12v7H2z" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/>
+        </svg>
+        mods/
+      </a>
+      <a href="#" class="tree-item file">
+        <svg class="tree-icon" viewBox="0 0 14 14" fill="none">
+          <rect x="2" y="1.5" width="10" height="11" rx="1" stroke="currentColor" stroke-width="1"/>
+          <line x1="4" y1="5" x2="10" y2="5" stroke="currentColor" stroke-width="0.8"/>
+          <line x1="4" y1="7.5" x2="10" y2="7.5" stroke="currentColor" stroke-width="0.8"/>
+          <line x1="4" y1="10" x2="7" y2="10" stroke="currentColor" stroke-width="0.8"/>
+        </svg>
+        mod_pack_alpha_v1.0.zip
+        <span class="tree-size">24.7 MB</span>
+      </a>
+      <a href="#" class="tree-item file">
+        <svg class="tree-icon" viewBox="0 0 14 14" fill="none">
+          <rect x="2" y="1.5" width="10" height="11" rx="1" stroke="currentColor" stroke-width="1"/>
+          <line x1="4" y1="5" x2="10" y2="5" stroke="currentColor" stroke-width="0.8"/>
+          <line x1="4" y1="7.5" x2="10" y2="7.5" stroke="currentColor" stroke-width="0.8"/>
+          <line x1="4" y1="10" x2="7" y2="10" stroke="currentColor" stroke-width="0.8"/>
+        </svg>
+        experimental_v0.8.4.zip
+        <span class="tree-size">8.2 MB</span>
+      </a>
+
+      <a href="#" class="tree-item folder" style="margin-top:8px">
+        <svg class="tree-icon" viewBox="0 0 14 14" fill="none">
+          <path d="M2 3h4l1.5 2H12v7H2z" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/>
+        </svg>
+        docs/
+      </a>
+      <a href="#" class="tree-item file">
+        <svg class="tree-icon" viewBox="0 0 14 14" fill="none">
+          <rect x="2" y="1.5" width="10" height="11" rx="1" stroke="currentColor" stroke-width="1"/>
+          <line x1="4" y1="5" x2="10" y2="5" stroke="currentColor" stroke-width="0.8"/>
+          <line x1="4" y1="7.5" x2="10" y2="7.5" stroke="currentColor" stroke-width="0.8"/>
+          <line x1="4" y1="10" x2="7" y2="10" stroke="currentColor" stroke-width="0.8"/>
+        </svg>
+        guia_instalacion.pdf
+        <span class="tree-size">1.4 MB</span>
+      </a>
+      <a href="#" class="tree-item file">
+        <svg class="tree-icon" viewBox="0 0 14 14" fill="none">
+          <rect x="2" y="1.5" width="10" height="11" rx="1" stroke="currentColor" stroke-width="1"/>
+          <line x1="4" y1="5" x2="10" y2="5" stroke="currentColor" stroke-width="0.8"/>
+          <line x1="4" y1="7.5" x2="10" y2="7.5" stroke="currentColor" stroke-width="0.8"/>
+          <line x1="4" y1="10" x2="7" y2="10" stroke="currentColor" stroke-width="0.8"/>
+        </svg>
+        changelog.txt
+        <span class="tree-size">12 KB</span>
+      </a>
+
+      <a href="#" class="tree-item folder" style="margin-top:8px">
+        <svg class="tree-icon" viewBox="0 0 14 14" fill="none">
+          <path d="M2 3h4l1.5 2H12v7H2z" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/>
+        </svg>
+        assets/
+      </a>
+      <a href="#" class="tree-item file">
+        <svg class="tree-icon" viewBox="0 0 14 14" fill="none">
+          <rect x="2" y="1.5" width="10" height="11" rx="1" stroke="currentColor" stroke-width="1"/>
+          <line x1="4" y1="5" x2="10" y2="5" stroke="currentColor" stroke-width="0.8"/>
+          <line x1="4" y1="7.5" x2="10" y2="7.5" stroke="currentColor" stroke-width="0.8"/>
+          <line x1="4" y1="10" x2="7" y2="10" stroke="currentColor" stroke-width="0.8"/>
+        </svg>
+        textures_pack.zip
+        <span class="tree-size">56.1 MB</span>
+      </a>
+    </div>
+  </section>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">MOD<span>STUDIO</span></div>
+  <div class="footer-divider"></div>
+  <p>&#169; 2026 ModStudio &#8212; Todos los derechos reservados</p>
+</footer>
+
+<script>
+  // Mouse-tracked radial glow on download cards
+  document.querySelectorAll('.download-item').forEach(el => {
+    el.addEventListener('mousemove', e => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
+      el.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
+    });
+  });
+
+  // Animate progress bars into view
+  const bars = document.querySelectorAll('.progress-bar[data-width]');
+  const barObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.width = e.target.dataset.width;
+        barObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.4 });
+  bars.forEach(b => barObs.observe(b));
+
+  // Active nav link highlight on scroll
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('nav a');
+  const navObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        navLinks.forEach(a => a.classList.remove('active'));
+        const a = document.querySelector(`nav a[href="#${e.target.id}"]`);
+        if (a) a.classList.add('active');
+      }
+    });
+  }, { threshold: 0.35, rootMargin: '-15% 0px -60% 0px' });
+  sections.forEach(s => navObs.observe(s));
+</script>
+
+</body>
+</html>
